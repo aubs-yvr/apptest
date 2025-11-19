@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trailblazer: BC's Outdoor Challenge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Container for mobile screens */
+        .screen {
+            display: none;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Onboarding Screen */
+        .onboarding {
+            position: relative;
+            height: 100vh;
+            background: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80') center/cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px 24px;
+        }
+
+        .onboarding::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, rgba(30, 58, 138, 0.7) 0%, rgba(59, 130, 246, 0.8) 100%);
+        }
+
+        .onboarding-content {
+            position: relative;
+            z-index: 2;
+            color: white;
+        }
+
+        .app-logo {
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            margin: 0 auto 32px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .onboarding h1 {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .onboarding p {
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 48px;
+            opacity: 0.95;
+            max-width: 400px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #EC4899 0%, #F472B6 100%);
+            color: white;
+            border: none;
+            padding: 18px 48px;
+            border-radius: 20px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(236, 72, 153, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(236, 72, 153, 0.5);
+        }
+
+        /* Dashboard Screen */
+        .dashboard-header {
+            background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+            padding: 48px 24px 32px;
+            border-radius: 0 0 32px 32px;
+            color: white;
+            box-shadow: 0 10px 40px rgba(59, 130, 246, 0.2);
+        }
+
+        .user-welcome {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .user-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .welcome-text h2 {
+            font-size: 16px;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        .welcome-text h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        /* Circular Progress */
+        .progress-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            margin: 24px 0;
+        }
+
+        .circular-progress {
+            position: relative;
+            width: 180px;
+            height: 180px;
+        }
+
+        .circular-progress svg {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.2);
+            stroke-width: 12;
+        }
+
+        .progress-ring {
+            fill: none;
+            stroke: url(#progressGradient);
+            stroke-width: 12;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.5s ease;
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .progress-text .days {
+            font-size: 42px;
+            font-weight: 800;
+        }
+
+        .progress-text .label {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        /* Activity Stats */
+        .activity-stats {
+            display: flex;
+            justify-content: space-around;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 12px 16px;
+            border-radius: 16px;
+            flex: 1;
+        }
+
+        .stat-icon {
+            font-size: 24px;
+        }
+
+        .stat-info h3 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .stat-info p {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        /* Today's Activities */
+        .section {
+            padding: 24px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .section-header h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1E3A8A;
+        }
+
+        .view-all {
+            color: #3B82F6;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .activity-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .activity-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(59, 130, 246, 0.15);
+        }
+
+        .activity-icon-wrapper {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+
+        .activity-icon-wrapper.completed {
+            background: linear-gradient(135deg, #10B981 0%, #34D399 100%);
+        }
+
+        .activity-icon-wrapper.pending {
+            background: linear-gradient(135deg, #3B82F6 0%, #60A5FA 100%);
+        }
+
+        .activity-details {
+            flex: 1;
+        }
+
+        .activity-details h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1E3A8A;
+            margin-bottom: 4px;
+        }
+
+        .activity-details p {
+            font-size: 14px;
+            color: #9CA3AF;
+        }
+
+        .activity-time {
+            font-size: 14px;
+            color: #9CA3AF;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-badge.completed {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        .status-badge.pending {
+            background: #DBEAFE;
+            color: #1E40AF;
+        }
+
+        /* Add Activity Screen */
+        .add-activity-header {
+            background: linear-gradient(135deg, #3B82F6 0%, #EC4899 100%);
+            padding: 24px;
+            border-radius: 0 0 32px 32px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .add-activity-header h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .form-container {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 28px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 16px;
+            font-weight: 700;
+            color: #1E3A8A;
+            margin-bottom: 12px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #E0F2FE;
+            border-radius: 16px;
+            font-size: 16px;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3B82F6;
+        }
+
+        .activity-type-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .activity-type-btn {
+            aspect-ratio: 1;
+            border: 2px solid #E0F2FE;
+            background: white;
+            border-radius: 20px;
+            font-size: 32px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .activity-type-btn span {
+            font-size: 10px;
+            font-weight: 600;
+            color: #9CA3AF;
+        }
+
+        .activity-type-btn.selected {
+            background: linear-gradient(135deg, #3B82F6 0%, #60A5FA 100%);
+            border-color: #3B82F6;
+            color: white;
+        }
+
+        .activity-type-btn.selected span {
+            color: white;
+        }
+
+        /* Slider */
+        .slider-container {
+            margin-top: 16px;
+        }
+
+        .slider-value {
+            display: inline-block;
+            background: linear-gradient(135deg, #EC4899 0%, #F472B6 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #E0F2FE;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3B82F6 0%, #60A5FA 100%);
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3B82F6 0%, #60A5FA 100%);
+            cursor: pointer;
+            border: none;
+        }
+
+        .time-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #E0F2FE;
+            border-radius: 16px;
+            font-size: 16px;
+            font-family: inherit;
+            background: white;
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: #3B82F6;
+        }
+
+        .btn-save {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #10B981 0%, #34D399 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+            margin-top: 8px;
+        }
+
+        /* Leaderboard Screen */
+        .leaderboard-header {
+            background: linear-gradient(135deg, #10B981 0%, #34D399 100%);
+            padding: 48px 24px 32px;
+            border-radius: 0 0 32px 32px;
+            color: white;
+            text-align: center;
+        }
+
+        .leaderboard-header h1 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .leaderboard-header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 12px;
+            padding: 24px;
+            padding-bottom: 0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            background: white;
+            border: 2px solid #E0F2FE;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #9CA3AF;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #3B82F6 0%, #60A5FA 100%);
+            color: white;
+            border-color: #3B82F6;
+        }
+
+        .leaderboard-list {
+            padding: 16px 24px 24px;
+        }
+
+        .leaderboard-item {
+            background: white;
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.08);
+        }
+
+        .leaderboard-item.current-user {
+            background: linear-gradient(135deg, #DBEAFE 0%, #BFDBFE 100%);
+            border: 2px solid #3B82F6;
+        }
+
+        .rank-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .rank-badge.gold {
+            background: linear-gradient(135deg, #FCD34D 0%, #FCA5A5 100%);
+            color: #92400E;
+        }
+
+        .rank-badge.silver {
+            background: linear-gradient(135deg, #D1D5DB 0%, #9CA3AF 100%);
+            color: #374151;
+        }
+
+        .rank-badge.bronze {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            color: white;
+        }
+
+        .rank-badge.other {
+            background: #E0F2FE;
+            color: #1E3A8A;
+        }
+
+        .leaderboard-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .leaderboard-info {
+            flex: 1;
+        }
+
+        .leaderboard-info h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1E3A8A;
+            margin-bottom: 4px;
+        }
+
+        .leaderboard-info p {
+            font-size: 14px;
+            color: #9CA3AF;
+        }
+
+        .leaderboard-stats {
+            text-align: right;
+        }
+
+        .leaderboard-stats .distance {
+            font-size: 18px;
+            font-weight: 800;
+            color: #10B981;
+        }
+
+        .leaderboard-stats .days {
+            font-size: 12px;
+            color: #9CA3AF;
+        }
+
+        /* Profile Screen */
+        .profile-header {
+            background: linear-gradient(135deg, #EC4899 0%, #F472B6 100%);
+            padding: 48px 24px 80px;
+            border-radius: 0 0 32px 32px;
+            color: white;
+            text-align: center;
+            position: relative;
+        }
+
+        .profile-avatar-large {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            margin: 0 auto 16px;
+        }
+
+        .profile-header h1 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .profile-header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 0 24px;
+            margin-top: -40px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px 12px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.08);
+        }
+
+        .stat-card .number {
+            font-size: 24px;
+            font-weight: 800;
+            color: #3B82F6;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .stat-card .label {
+            font-size: 12px;
+            color: #9CA3AF;
+        }
+
+        .friends-section {
+            padding: 32px 24px 24px;
+        }
+
+        .friends-section h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1E3A8A;
+            margin-bottom: 16px;
+        }
+
+        .friend-card {
+            background: white;
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.08);
+        }
+
+        .friend-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .friend-info {
+            flex: 1;
+        }
+
+        .friend-info h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1E3A8A;
+            margin-bottom: 4px;
+        }
+
+        .friend-info p {
+            font-size: 14px;
+            color: #9CA3AF;
+        }
+
+        .btn-secondary {
+            padding: 8px 20px;
+            background: linear-gradient(135deg, #E0F2FE 0%, #DBEAFE 100%);
+            color: #3B82F6;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 12px 24px 20px;
+            border-radius: 32px 32px 0 0;
+            box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.08);
+            display: flex;
+            justify-content: space-around;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #9CA3AF;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 24px;
+            padding: 8px 16px;
+            border-radius: 16px;
+        }
+
+        .nav-item span {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .nav-item.active {
+            color: #3B82F6;
+            background: linear-gradient(135deg, #E0F2FE 0%, #DBEAFE 100%);
+        }
+
+        .fab-add {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #EC4899 0%, #F472B6 100%);
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(236, 72, 153, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: -28px;
+        }
+
+        /* Hide bottom nav on onboarding */
+        .screen.onboarding ~ .bottom-nav {
+            display: none;
+        }
+
+        /* Responsive Design */
+        @media (min-width: 768px) {
+            body {
+                display: flex;
+                justify-content: center;
+                align-items: flex-start;
+                padding: 24px;
+            }
+
+            .screen {
+                max-width: 428px;
+                width: 100%;
+                background: white;
+                border-radius: 32px;
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+                overflow: hidden;
+            }
+
+            .bottom-nav {
+                max-width: 428px;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Onboarding Screen -->
+    <div class="screen onboarding active">
+        <div class="onboarding-content">
+            <div class="app-logo">🏔️</div>
+            <h1>Trailblazer:<br>BC's Outdoor Challenge</h1>
+            <p>Track 60 days of outdoor activity. Walk, hike, ride, or run your way through BC.</p>
+            <button class="btn-primary" onclick="navigateToScreen('dashboard')">Join the Challenge</button>
+        </div>
+    </div>
+
+    <!-- Dashboard Screen -->
+    <div class="screen dashboard">
+        <div class="dashboard-header">
+            <div class="user-welcome">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80" alt="User" class="user-avatar">
+                <div class="welcome-text">
+                    <h2>Good Day 👋</h2>
+                    <h1>Alex Johnson</h1>
+                </div>
+            </div>
+
+            <div class="progress-container">
+                <div class="circular-progress">
+                    <svg width="180" height="180">
+                        <defs>
+                            <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#10B981;stop-opacity:1" />
+                                <stop offset="50%" style="stop-color:#3B82F6;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#EC4899;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        <circle class="progress-ring-bg" cx="90" cy="90" r="78"></circle>
+                        <circle class="progress-ring" cx="90" cy="90" r="78" 
+                                stroke-dasharray="490" 
+                                stroke-dashoffset="245"></circle>
+                    </svg>
+                    <div class="progress-text">
+                        <div class="days">12/60</div>
+                        <div class="label">Days Completed</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="activity-stats">
+                <div class="stat-item">
+                    <span class="stat-icon">🚶</span>
+                    <div class="stat-info">
+                        <h3>42</h3>
+                        <p>Walking</p>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">🚴</span>
+                    <div class="stat-info">
+                        <h3>28</h3>
+                        <p>Cycling</p>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">🏃</span>
+                    <div class="stat-info">
+                        <h3>15</h3>
+                        <p>Running</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <h2>Today's Activities</h2>
+                <a href="#" class="view-all">View All</a>
+            </div>
+
+            <div class="activity-card">
+                <div class="activity-icon-wrapper completed">
+                    <span>🏃</span>
+                </div>
+                <div class="activity-details">
+                    <h3>Morning Run</h3>
+                    <p>5.2 km • 32 min</p>
+                </div>
+                <span class="status-badge completed">Completed</span>
+            </div>
+
+            <div class="activity-card">
+                <div class="activity-icon-wrapper pending">
+                    <span>🚶</span>
+                </div>
+                <div class="activity-details">
+                    <h3>Evening Walk</h3>
+                    <p>3.0 km • Scheduled</p>
+                </div>
+                <span class="status-badge pending">Pending</span>
+            </div>
+
+            <div class="activity-card">
+                <div class="activity-icon-wrapper pending">
+                    <span>🚴</span>
+                </div>
+                <div class="activity-details">
+                    <h3>Afternoon Ride</h3>
+                    <p>12.5 km • Scheduled</p>
+                </div>
+                <span class="status-badge pending">Pending</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Activity Screen -->
+    <div class="screen add-activity">
+        <div class="add-activity-header">
+            <button class="back-btn" onclick="navigateToScreen('dashboard')">←</button>
+            <h1>Add Activity</h1>
+        </div>
+
+        <div class="form-container">
+            <div class="form-group">
+                <label>Activity Title</label>
+                <input type="text" class="form-input" placeholder="Enter activity title" id="activityTitle">
+            </div>
+
+            <div class="form-group">
+                <label>Choose an Activity</label>
+                <div class="activity-type-grid">
+                    <button class="activity-type-btn" data-type="walk">
+                        🚶
+                        <span>Walking</span>
+                    </button>
+                    <button class="activity-type-btn" data-type="run">
+                        🏃
+                        <span>Running</span>
+                    </button>
+                    <button class="activity-type-btn" data-type="hike">
+                        🥾
+                        <span>Hiking</span>
+                    </button>
+                    <button class="activity-type-btn" data-type="cycle">
+                        🚴
+                        <span>Cycling</span>
+                    </button>
+                    <button class="activity-type-btn" data-type="climb">
+                        🧗
+                        <span>Climbing</span>
+                    </button>
+                    <button class="activity-type-btn" data-type="ski">
+                        ⛷️
+                        <span>Skiing</span>
+                    </button>
+                    <button class="activity-type-btn" data-type="kayak">
+                        🛶
+                        <span>Kayaking</span>
+                    </button>
+                    <button class="activity-type-btn" data-type="more">
+                        ➕
+                        <span>More</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Select Distance</label>
+                <div class="slider-container">
+                    <span class="slider-value" id="distanceValue">5 km</span>
+                    <input type="range" min="0" max="50" value="5" class="slider" id="distanceSlider">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Duration</label>
+                <div class="time-inputs">
+                    <input type="number" class="form-input" placeholder="Hours" min="0" max="24" id="hours">
+                    <input type="number" class="form-input" placeholder="Minutes" min="0" max="59" id="minutes">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Notes (Optional)</label>
+                <textarea class="form-textarea" placeholder="Add notes about your activity..." id="notes"></textarea>
+            </div>
+
+            <button class="btn-save" onclick="saveActivity()">Save Activity</button>
+        </div>
+    </div>
+
+    <!-- Leaderboard Screen -->
+    <div class="screen leaderboard">
+        <div class="leaderboard-header">
+            <h1>🏆 Leaderboard</h1>
+            <p>Compete with fellow trailblazers</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab(this, 'friends')">Friends</button>
+            <button class="tab" onclick="switchTab(this, 'global')">Global</button>
+        </div>
+
+        <div class="leaderboard-list">
+            <div class="leaderboard-item">
+                <div class="rank-badge gold">🥇</div>
+                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80" alt="User" class="leaderboard-avatar">
+                <div class="leaderboard-info">
+                    <h3>Sarah Chen</h3>
+                    <p>Victoria, BC</p>
+                </div>
+                <div class="leaderboard-stats">
+                    <div class="distance">328 km</div>
+                    <div class="days">42 days active</div>
+                </div>
+            </div>
+
+            <div class="leaderboard-item">
+                <div class="rank-badge silver">🥈</div>
+                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&q=80" alt="User" class="leaderboard-avatar">
+                <div class="leaderboard-info">
+                    <h3>Marcus Silva</h3>
+                    <p>Vancouver, BC</p>
+                </div>
+                <div class="leaderboard-stats">
+                    <div class="distance">295 km</div>
+                    <div class="days">38 days active</div>
+                </div>
+            </div>
+
+            <div class="leaderboard-item">
+                <div class="rank-badge bronze">🥉</div>
+                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80" alt="User" class="leaderboard-avatar">
+                <div class="leaderboard-info">
+                    <h3>Emma Taylor</h3>
+                    <p>Kelowna, BC</p>
+                </div>
+                <div class="leaderboard-stats">
+                    <div class="distance">267 km</div>
+                    <div class="days">35 days active</div>
+                </div>
+            </div>
+
+            <div class="leaderboard-item current-user">
+                <div class="rank-badge other">4</div>
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80" alt="User" class="leaderboard-avatar">
+                <div class="leaderboard-info">
+                    <h3>Alex Johnson (You)</h3>
+                    <p>Burnaby, BC</p>
+                </div>
+                <div class="leaderboard-stats">
+                    <div class="distance">142 km</div>
+                    <div class="days">12 days active</div>
+                </div>
+            </div>
+
+            <div class="leaderboard-item">
+                <div class="rank-badge other">5</div>
+                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&q=80" alt="User" class="leaderboard-avatar">
+                <div class="leaderboard-info">
+                    <h3>James Park</h3>
+                    <p>Surrey, BC</p>
+                </div>
+                <div class="leaderboard-stats">
+                    <div class="distance">128 km</div>
+                    <div class="days">15 days active</div>
+                </div>
+            </div>
+
+            <div class="leaderboard-item">
+                <div class="rank-badge other">6</div>
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80" alt="User" class="leaderboard-avatar">
+                <div class="leaderboard-info">
+                    <h3>Olivia Martinez</h3>
+                    <p>Richmond, BC</p>
+                </div>
+                <div class="leaderboard-stats">
+                    <div class="distance">95 km</div>
+                    <div class="days">8 days active</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Screen -->
+    <div class="screen profile">
+        <div class="profile-header">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80" alt="User" class="profile-avatar-large">
+            <h1>Alex Johnson</h1>
+            <p>Burnaby, BC • Member since Nov 2025</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="number">142</span>
+                <span class="label">Total km</span>
+            </div>
+            <div class="stat-card">
+                <span class="number">12</span>
+                <span class="label">Days Active</span>
+            </div>
+            <div class="stat-card">
+                <span class="number">4:38</span>
+                <span class="label">Avg Pace</span>
+            </div>
+        </div>
+
+        <div class="friends-section">
+            <h2>Friends (23)</h2>
+
+            <div class="friend-card">
+                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80" alt="Friend" class="friend-avatar">
+                <div class="friend-info">
+                    <h3>Sarah Chen</h3>
+                    <p>Completed morning hike • 2h ago</p>
+                </div>
+                <button class="btn-secondary">View</button>
+            </div>
+
+            <div class="friend-card">
+                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&q=80" alt="Friend" class="friend-avatar">
+                <div class="friend-info">
+                    <h3>Marcus Silva</h3>
+                    <p>Logged 15km bike ride • 4h ago</p>
+                </div>
+                <button class="btn-secondary">View</button>
+            </div>
+
+            <div class="friend-card">
+                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80" alt="Friend" class="friend-avatar">
+                <div class="friend-info">
+                    <h3>Emma Taylor</h3>
+                    <p>Hit day 35 milestone! • 6h ago</p>
+                </div>
+                <button class="btn-secondary">View</button>
+            </div>
+
+            <div class="friend-card">
+                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&q=80" alt="Friend" class="friend-avatar">
+                <div class="friend-info">
+                    <h3>James Park</h3>
+                    <p>Evening jog completed • 1d ago</p>
+                </div>
+                <button class="btn-secondary">View</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="nav-item active" onclick="navigateToScreen('dashboard')">
+            🏠
+            <span>Home</span>
+        </div>
+        <div class="nav-item" onclick="navigateToScreen('dashboard')">
+            📊
+            <span>Activity</span>
+        </div>
+        <button class="fab-add" onclick="navigateToScreen('add-activity')">+</button>
+        <div class="nav-item" onclick="navigateToScreen('leaderboard')">
+            🏆
+            <span>Leaderboard</span>
+        </div>
+        <div class="nav-item" onclick="navigateToScreen('profile')">
+            👤
+            <span>Profile</span>
+        </div>
+    </nav>
+
+    <script>
+        // Navigation
+        function navigateToScreen(screenName) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.querySelector(`.screen.${screenName}`).classList.add('active');
+
+            // Update bottom nav active state
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            if (screenName === 'dashboard') {
+                document.querySelectorAll('.nav-item')[0].classList.add('active');
+            } else if (screenName === 'leaderboard') {
+                document.querySelectorAll('.nav-item')[3].classList.add('active');
+            } else if (screenName === 'profile') {
+                document.querySelectorAll('.nav-item')[4].classList.add('active');
+            }
+        }
+
+        // Activity Type Selection
+        document.querySelectorAll('.activity-type-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.activity-type-btn').forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+        });
+
+        // Distance Slider
+        const distanceSlider = document.getElementById('distanceSlider');
+        const distanceValue = document.getElementById('distanceValue');
+
+        if (distanceSlider) {
+            distanceSlider.addEventListener('input', function() {
+                distanceValue.textContent = this.value + ' km';
+            });
+        }
+
+        // Leaderboard Tabs
+        function switchTab(element, tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            element.classList.add('active');
+            // In a real app, this would load different data
+        }
+
+        // Save Activity
+        function saveActivity() {
+            const title = document.getElementById('activityTitle').value;
+            const distance = document.getElementById('distanceSlider').value;
+            const hours = document.getElementById('hours').value;
+            const minutes = document.getElementById('minutes').value;
+            const notes = document.getElementById('notes').value;
+            const selectedType = document.querySelector('.activity-type-btn.selected');
+
+            if (!title) {
+                alert('Please enter an activity title');
+                return;
+            }
+
+            if (!selectedType) {
+                alert('Please select an activity type');
+                return;
+            }
+
+            // Show success message
+            alert('Activity saved successfully!');
+
+            // Reset form
+            document.getElementById('activityTitle').value = '';
+            document.getElementById('distanceSlider').value = 5;
+            document.getElementById('distanceValue').textContent = '5 km';
+            document.getElementById('hours').value = '';
+            document.getElementById('minutes').value = '';
+            document.getElementById('notes').value = '';
+            document.querySelectorAll('.activity-type-btn').forEach(btn => btn.classList.remove('selected'));
+
+            // Navigate back to dashboard
+            navigateToScreen('dashboard');
+        }
+
+        // Circular progress animation
+        function updateProgress(percentage) {
+            const circle = document.querySelector('.progress-ring');
+            const radius = circle.r.baseVal.value;
+            const circumference = radius * 2 * Math.PI;
+            const offset = circumference - (percentage / 100) * circumference;
+            
+            circle.style.strokeDasharray = `${circumference} ${circumference}`;
+            circle.style.strokeDashoffset = offset;
+        }
+
+        // Initialize progress (12 out of 60 days = 20%)
+        window.addEventListener('load', () => {
+            updateProgress(20);
+        });
+    </script>
+</body>
+</html>
